@@ -10,6 +10,13 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+# Common words to ignore in the token-fallback product search.
+_STOPWORDS = {
+    "the", "you", "have", "does", "your", "this", "that", "with", "what",
+    "there", "would", "could", "need", "please", "stock", "order", "many",
+    "available", "price", "cost", "much", "about", "from", "when",
+}
+
 # Map policy keywords in a request to policy document ids.
 _POLICY_TOPICS = {
     "return": "returns",
@@ -53,10 +60,11 @@ class BusinessStore:
         for p in self.catalogue:
             if q in p["name"].lower():
                 return p
-        # 3. any query token appears in name or SKU
+        # 3. any meaningful query token appears in name or SKU
+        tokens = [t for t in q.split() if len(t) >= 4 and t not in _STOPWORDS]
         for p in self.catalogue:
             haystack = f'{p["name"]} {p["sku"]}'.lower()
-            if any(tok in haystack for tok in q.split()):
+            if any(tok in haystack for tok in tokens):
                 return p
         return None
 
