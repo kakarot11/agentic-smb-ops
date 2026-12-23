@@ -1,0 +1,25 @@
+# Secrets — never commit (NFR-03, security doc)
+.env
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches / build
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Local persistence (LangGraph SQLite checkpoints)
+*.sqlite
+*.sqlite3
+*.db
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

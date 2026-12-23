@@ -1,0 +1,21 @@
+# Policy configuration — deterministic rules the policy engine reads.
+# Critical policy decisions must be testable WITHOUT an LLM (NFR-05), so they
+# live here as data, not in prompts.
+
+# Which intents are allowed to run automatically (read-only) in Milestone 1.
+auto_execute_intents:
+  - product_availability
+  - order_status
+  - policy_question
+
+# Actions that will require human approval once write tools exist (Milestone 3).
+# Declared now so the policy shape is stable; no write tool is wired in M1.
+approval_required_actions:
+  - send_customer_message
+  - update_order
+
+# Bounded execution budgets (enforced fully in Milestone 2; recorded here now).
+limits:
+  max_graph_steps: 12
+  max_tool_calls: 4
+  max_model_calls: 4

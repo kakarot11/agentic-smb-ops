@@ -1,0 +1,17 @@
+[
+  {
+    "id": "returns",
+    "text": "30-day returns on unused items in original packaging. Spare parts are non-returnable once installed.",
+    "title": "Returns policy"
+  },
+  {
+    "id": "shipping",
+    "text": "Orders placed before 2pm ship the same business day. Standard delivery takes 2-4 business days.",
+    "title": "Shipping policy"
+  },
+  {
+    "id": "warranty",
+    "text": "Pumps carry a 24-month manufacturer warranty. Spare parts carry 6 months.",
+    "title": "Warranty policy"
+  }
+]

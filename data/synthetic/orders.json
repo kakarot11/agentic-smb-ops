@@ -1,0 +1,34 @@
+[
+  {
+    "customer": "Jane Cooper",
+    "id": "O1001",
+    "placed_on": "2026-12-11",
+    "product_id": "P001",
+    "qty": 1,
+    "status": "shipped"
+  },
+  {
+    "customer": "Devon Lane",
+    "id": "O1002",
+    "placed_on": "2026-11-08",
+    "product_id": "P003",
+    "qty": 2,
+    "status": "processing"
+  },
+  {
+    "customer": "Cody Fisher",
+    "id": "O1003",
+    "placed_on": "2026-11-02",
+    "product_id": "P002",
+    "qty": 1,
+    "status": "backordered"
+  },
+  {
+    "customer": "Jenny Wilson",
+    "id": "O1004",
+    "placed_on": "2026-11-18",
+    "product_id": "P005",
+    "qty": 10,
+    "status": "delivered"
+  }
+]

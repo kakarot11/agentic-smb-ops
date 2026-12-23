@@ -1,0 +1,47 @@
+[
+  {
+    "category": "pumps",
+    "description": "0.75kW submersible pump, 200 L/min.",
+    "id": "P001",
+    "name": "X200 Submersible Pump",
+    "price": 349.0,
+    "sku": "X200",
+    "stock": 12
+  },
+  {
+    "category": "pumps",
+    "description": "1.5kW submersible pump, 400 L/min.",
+    "id": "P002",
+    "name": "X400 Submersible Pump",
+    "price": 589.0,
+    "sku": "X400",
+    "stock": 0
+  },
+  {
+    "category": "spares",
+    "description": "Replacement impeller + seal for X-series pumps.",
+    "id": "P003",
+    "name": "Impeller Kit (X-series)",
+    "price": 42.5,
+    "sku": "IMP-X",
+    "stock": 40
+  },
+  {
+    "category": "spares",
+    "description": "Adjustable pressure switch, cut-in 2.5 bar.",
+    "id": "P004",
+    "name": "Pressure Switch 2.5bar",
+    "price": 18.0,
+    "sku": "PSW-25",
+    "stock": 7
+  },
+  {
+    "category": "spares",
+    "description": "1-inch inline sediment filter.",
+    "id": "P005",
+    "name": "Inline Filter 1in",
+    "price": 9.99,
+    "sku": "FIL-1",
+    "stock": 120
+  }
+]
