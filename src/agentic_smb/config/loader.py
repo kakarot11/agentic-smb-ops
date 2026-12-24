@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import yaml
 from pydantic import BaseModel, Field
@@ -15,6 +16,9 @@ from pydantic import BaseModel, Field
 from ..models import ModelAdapter, get_model
 from ..retrieval.store import BusinessStore
 from ..tools import TOOL_REGISTRY, Tool
+
+if TYPE_CHECKING:
+    from ..harness.policies import PolicyEngine
 
 # src/agentic_smb/config/loader.py -> parents[3] == project root (agentic-smb-ops/)
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -43,6 +47,7 @@ class Limits(BaseModel):
     max_graph_steps: int = 12
     max_tool_calls: int = 4
     max_model_calls: int = 4
+    max_wall_clock_seconds: float = 30.0
 
 
 class PolicyConfig(BaseModel):
@@ -85,6 +90,7 @@ class AgentContext:
     store: BusinessStore
     tools: dict[str, Tool]
     model: ModelAdapter
+    policy_engine: "PolicyEngine"
 
     @property
     def supported_intents(self) -> list[str]:
@@ -108,6 +114,8 @@ def build_context(
     model: ModelAdapter | None = None,
     root: str | Path = PROJECT_ROOT,
 ) -> AgentContext:
+    from ..harness.policies import PolicyEngine  # local import avoids import-order surprises
+
     root = Path(root)
     business = load_business_config(root / business_path)
     policy = load_policy_config(root / policy_path)
@@ -122,4 +130,5 @@ def build_context(
         store=store,
         tools=build_tools(business, store),
         model=model or get_model(),
+        policy_engine=PolicyEngine(policy),
     )

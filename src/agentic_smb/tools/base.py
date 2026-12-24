@@ -16,6 +16,8 @@ from enum import Enum
 
 from pydantic import BaseModel, Field, ValidationError
 
+from ..errors import TransientError
+
 
 class Access(str, Enum):
     READ = "read"
@@ -46,6 +48,9 @@ class Tool(ABC):
         # 2. Execute; normalise any failure to a controlled result.
         try:
             return self._run(args)
+        except TransientError:
+            # Let the runtime decide whether to retry a transient failure.
+            raise
         except Exception as exc:  # noqa: BLE001 - deliberate: normalise all tool failures
             return ToolResult(ok=False, error=f"tool '{self.name}' failed: {exc}")
 

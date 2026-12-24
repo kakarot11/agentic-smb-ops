@@ -14,6 +14,7 @@ import uuid
 from langgraph.graph import END, START, StateGraph
 
 from ..config.loader import AgentContext
+from ..harness.runtime import Runtime
 from .nodes import AgentNodes
 from .state import AgentState
 
@@ -44,13 +45,19 @@ def build_graph(ctx: AgentContext, checkpointer=None):
     g.add_conditional_edges(
         "classify_intent",
         nodes.route_after_classify,
-        {"clarify_user": "clarify_user", "gather_context": "gather_context"},
+        {"clarify_user": "clarify_user", "gather_context": "gather_context", "END": END},
     )
     g.add_edge("clarify_user", END)
-    g.add_edge("gather_context", "compose_response")
+    g.add_conditional_edges(
+        "gather_context",
+        nodes.route_after_gather,
+        {"compose_response": "compose_response", "END": END},
+    )
     g.add_edge("compose_response", END)
 
-    return g.compile(checkpointer=checkpointer or _MemorySaver())
+    compiled = g.compile(checkpointer=checkpointer or _MemorySaver())
+    compiled.smb_context = ctx  # stash ctx so run_task can build a per-run Runtime
+    return compiled
 
 
 def sqlite_checkpointer(path: str = "agent_checkpoints.sqlite"):
@@ -68,8 +75,20 @@ def new_thread_id() -> str:
 
 
 def run_task(compiled, request: str, thread_id: str | None = None) -> AgentState:
-    """Invoke the compiled graph for one request; returns the final state."""
+    """Invoke the compiled graph for one request; returns the final state.
+
+    Builds a fresh per-run Runtime (budget + tracer + runners) and injects it via
+    config["configurable"] — run-scoped dependencies that must NOT be shared
+    across requests or persisted in checkpointed state.
+    """
     tid = thread_id or new_thread_id()
+    ctx = compiled.smb_context
+    runtime = Runtime.create(
+        model=ctx.model,
+        tools=ctx.tools,
+        policy=ctx.policy_engine,
+        limits=ctx.policy.limits,
+    )
     state_in: AgentState = {
         "request": request,
         "thread_id": tid,
@@ -77,5 +96,5 @@ def run_task(compiled, request: str, thread_id: str | None = None) -> AgentState
         "evidence": [],
         "trace": [],
     }
-    config = {"configurable": {"thread_id": tid}}
+    config = {"configurable": {"thread_id": tid, "runtime": runtime}}
     return compiled.invoke(state_in, config=config)
